@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>DataBook MOA — 10m / 25m / 50m</title>
+<style>
+  :root {
+    --bg: #0f172a; --card: #1e293b; --card2: #273549; --border: #334155;
+    --text: #f1f5f9; --muted: #94a3b8; --accent: #38bdf8; --accent2: #0284c7;
+    --green: #22c55e; --red: #ef4444; --amber: #f59e0b;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); padding-bottom: 72px; }
+  header { background: #0b1120; border-bottom: 1px solid var(--border); padding: 10px 14px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 30; }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .brand img { width: 34px; height: 34px; border-radius: 6px; object-fit: cover; border: 1px solid var(--border); background: #fff; }
+  .brand h1 { margin: 0; font-size: 16px; letter-spacing: 0.4px; color: var(--accent); }
+  .brand small { display: block; font-size: 11px; color: var(--muted); }
+  .container { max-width: 920px; margin: 0 auto; padding: 12px; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 12px; margin-bottom: 12px; }
+  .card h2 { margin: 0 0 10px 0; font-size: 14px; text-transform: uppercase; letter-spacing: 0.6px; color: var(--accent); display: flex; justify-content: space-between; align-items: center; }
+  .tabs-dist { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 10px; }
+  .btn { background: var(--card2); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; font-size: 12px; font-weight: 600; cursor: pointer; text-align: center; }
+  .btn.active { background: var(--accent2); border-color: var(--accent); color: #fff; }
+  .btn-green { background: #15803d; border-color: var(--green); color: #fff; }
+  .btn-red { background: #991b1b; border-color: var(--red); color: #fff; }
+  .btn-amber { background: #b45309; border-color: var(--amber); color: #fff; }
+  .toolbar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+  .target-wrap { position: relative; width: 100%; max-width: 440px; aspect-ratio: 1 / 1; margin: 0 auto; background: #e2e8f0; border-radius: 10px; overflow: hidden; border: 2px solid var(--border); touch-action: none; }
+  canvas { width: 100%; height: 100%; display: block; cursor: crosshair; }
+  .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 10px; }
+  .stat-box { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 7px 6px; text-align: center; }
+  .stat-box .lbl { font-size: 10px; color: var(--muted); text-transform: uppercase; }
+  .stat-box .val { font-size: 15px; font-weight: 700; color: var(--text); margin-top: 2px; }
+  .series-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-top: 10px; }
+  .serie-card { background: var(--bg); border: 1px solid var(--border); border-radius: 6px; padding: 6px; font-size: 11px; }
+  .serie-head { display: flex; justify-content: space-between; font-weight: 700; color: var(--accent); border-bottom: 1px solid var(--border); padding-bottom: 3px; margin-bottom: 4px; }
+  .shot-row { display: flex; justify-content: space-between; padding: 1px 0; color: var(--muted); }
+  .shot-row span.hi { color: var(--green); font-weight: 700; }
+  .form-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  label { font-size: 11px; color: var(--muted); display: block; margin-bottom: 3px; }
+  input, select, textarea { width: 100%; background: var(--bg); border: 1px solid var(--border); color: var(--text); border-radius: 6px; padding: 7px 8px; font-size: 13px; }
+  table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  th, td { border: 1px solid var(--border); padding: 6px; text-align: center; }
+  th { background: var(--bg); color: var(--accent); }
+  nav.bottom { position: fixed; bottom: 0; left: 0; right: 0; background: #0b1120; border-top: 1px solid var(--border); display: grid; grid-template-columns: repeat(4, 1fr); z-index: 40; }
+  nav.bottom button { background: none; border: none; color: var(--muted); padding: 10px 4px; font-size: 11px; font-weight: 600; cursor: pointer; }
+  nav.bottom button.active { color: var(--accent); border-top: 2px solid var(--accent); }
+  .page { display: none; }
+  .page.active { display: block; }
+  .arch-item { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 10px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.82); z-index: 60; align-items: center; justify-content: center; padding: 14px; }
+  .modal.open { display: flex; }
+  .modal-box { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px; max-width: 440px; width: 100%; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <img id="hdrLogo" alt="" style="display:none;">
+    <div>
+      <h1>DATABOOK MOA</h1>
+      <small id="hdrSub">10m / 25m STD / 50m ISSF • 50 Colpi</small>
+    </div>
+  </div>
+  <div style="text-align:right;font-size:11px;color:var(--muted);">
+    <div id="hdrShooter" style="color:var(--text);font-weight:600;">Tiratore</div>
+    <div id="hdrWeapon">Ottica MOA</div>
+  </div>
+</header>
+
+<div class="container">
+  <!-- PAGE 1: BERSAGLIO -->
+  <div id="pg-target" class="page active">
+    <div class="card">
+      <div class="tabs-dist">
+        <button class="btn active" id="dist-10" onclick="setDist(10)">10m (Vis. 25m • 5 MOA)</button>
+        <button class="btn" id="dist-25" onclick="setDist(25)">25m STD (2 MOA)</button>
+        <button class="btn" id="dist-50" onclick="setDist(50)">50m ISSF (1 MOA)</button>
+      </div>
+
+      <div class="toolbar">
+        <div style="display:flex;gap:4px;">
+          <button class="btn" onclick="changeZoom(-0.5)">−</button>
+          <button class="btn" id="zoomLbl" onclick="resetView()">1.0x</button>
+          <button class="btn" onclick="changeZoom(0.5)">+</button>
+          <button class="btn" id="panBtn" onclick="togglePan()">✋ Sposta: OFF</button>
+        </div>
+        <div style="display:flex;gap:4px;">
+          <button class="btn" id="decBtn" onclick="toggleDecimal()">Interi (10)</button>
+          <select id="clickVal" onchange="updateStats()" style="width:auto;padding:6px;">
+            <option value="0.25">1/4 MOA</option>
+            <option value="0.125">1/8 MOA</option>
+            <option value="0.5">1/2 MOA</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="target-wrap" id="targetWrap">
+        <canvas id="targetCanvas" width="600" height="600"></canvas>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-box"><div class="lbl">Colpi / 50</div><div class="val" id="stShots">0 / 50</div></div>
+        <div class="stat-box"><div class="lbl">Totale / 500</div><div class="val" id="stScore">0</div></div>
+        <div class="stat-box"><div class="lbl">Rosata (MOA)</div><div class="val" id="stGroup">0.00</div></div>
+        <div class="stat-box"><div class="lbl">Click MPI</div><div class="val" id="stClicks" style="font-size:12px;">0 U / 0 R</div></div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:10px;">
+        <button class="btn btn-amber" onclick="undoShot()">↩ Annulla Colpo</button>
+        <button class="btn btn-red" onclick="clearSession()">🗑 Azzera</button>
+        <button class="btn btn-green" onclick="saveSession()">💾 Salva Sessione</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Registro 50 Colpi (10 Serie × 5) <span id="stX" style="font-size:12px;color:var(--green);">0 X</span></h2>
+      <div class="series-grid" id="seriesGrid"></div>
+    </div>
+  </div>
+
+  <!-- PAGE 2: DOPE & CALCOLATORE -->
+  <div id="pg-dope" class="page">
+    <div class="card">
+      <h2>Convertitore Rapido mm → MOA / Click</h2>
+      <div class="form-grid">
+        <div>
+          <label>Distanza (metri)</label>
+          <input type="number" id="calcDist" value="25" oninput="calcMoa()">
+        </div>
+        <div>
+          <label>Scostamento (mm)</label>
+          <input type="number" id="calcMm" value="14.54" step="0.1" oninput="calcMoa()">
+        </div>
+      </div>
+      <div id="calcOut" style="margin-top:8px;padding:8px;background:var(--bg);border-radius:6px;font-size:13px;color:var(--accent);font-weight:600;">
+        2.00 MOA • 8 click (1/4) • 16 click (1/8)
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Tabella DOPE Personale (10m – 50m)</h2>
+      <table>
+        <thead><tr><th>Dist.</th><th>1 MOA</th><th>Alzo (MOA/Click)</th><th>Deriva</th><th>Note</th></tr></thead>
+        <tbody id="dopeBody"></tbody>
+      </table>
+      <button class="btn btn-green" style="width:100%;margin-top:8px;" onclick="saveDope()">💾 Salva Tabella DOPE</button>
+    </div>
+  </div>
+
+  <!-- PAGE 3: PROFILO & ARMA -->
+  <div id="pg-profile" class="page">
+    <div class="card">
+      <h2>Profilo Tiratore & Stemma</h2>
+      <div class="form-grid">
+        <div><label>Nome Tiratore</label><input id="pName" placeholder="es. Mario Rossi"></div>
+        <div><label>Sezione TSN / Club</label><input id="pClub" placeholder="es. TSN Genova"></div>
+        <div><label>N° Tessera / Porto d'Armi</label><input id="pCard" placeholder="Opzionale"></div>
+        <div><label>Anno Sportivo</label><input id="pYear" placeholder="2026"></div>
+        <div style="grid-column:span 2;">
+          <label>Logo / Stemma (Immagine)</label>
+          <input type="file" accept="image/*" onchange="loadLogo(event)">
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Scheda Arma, Ottica & Contatore Canna</h2>
+      <div class="form-grid">
+        <div><label>Arma & Calibro</label><input id="wModel" placeholder="es. Anschütz 1907 .22 LR"></div>
+        <div><label>Ottica & Ingrandimenti</label><input id="wScope" placeholder="es. Sightron 10-50x60"></div>
+        <div><label>Munizione / Lotto</label><input id="wAmmo" placeholder="es. RWS R50 / SK Rifle Match"></div>
+        <div><label>Distanza Zero Base (m)</label><input id="wZero" value="25"></div>
+      </div>
+      <div style="display:flex;align-items:center;justify-content:space-between;background:var(--bg);padding:10px;border-radius:8px;margin-top:10px;">
+        <div>
+          <div style="font-size:11px;color:var(--muted);">COLPI TOTALI CANNA</div>
+          <div style="font-size:18px;font-weight:700;color:var(--accent);" id="roundCount">0</div>
+        </div>
+        <div style="display:flex;gap:6px;">
+          <button class="btn" onclick="addRounds(50)">+50</button>
+          <button class="btn btn-amber" onclick="resetRounds()">Pulizia (Reset)</button>
+        </div>
+      </div>
+      <button class="btn btn-green" style="width:100%;margin-top:10px;" onclick="saveProfile()">💾 Salva Profilo & Arma</button>
+    </div>
+  </div>
+
+  <!-- PAGE 4: ARCHIVIO -->
+  <div id="pg-archive" class="page">
+    <div class="card">
+      <h2>Backup & Esportazione</h2>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;">
+        <button class="btn btn-green" onclick="exportJSON()">📤 Esporta JSON</button>
+        <label class="btn btn-amber" style="margin:0;cursor:pointer;">📥 Importa JSON<input type="file" accept=".json" style="display:none;" onchange="importJSON(event)"></label>
+        <button class="btn" onclick="exportCSV()">📊 Esporta CSV</button>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Sessioni Salvate (<span id="archCount">0</span>)</h2>
+      <div id="archiveList"></div>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="previewModal" onclick="if(event.target===this)this.classList.remove('open')">
+  <div class="modal-box">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+      <strong id="prevTitle" style="color:var(--accent);font-size:14px;">Anteprima Sessione</strong>
+      <button class="btn btn-red" onclick="document.getElementById('previewModal').classList.remove('open')">Chiudi</button>
+    </div>
+    <canvas id="prevCanvas" width="500" height="500" style="width:100%;border-radius:8px;background:#e2e8f0;"></canvas>
+    <div id="prevInfo" style="font-size:12px;color:var(--muted);margin-top:8px;"></div>
+  </div>
+</div>
+
+<nav class="bottom">
+  <button class="active" onclick="nav('target', this)">🎯 Bersaglio</button>
+  <button onclick="nav('dope', this)">📐 DOPE/MOA</button>
+  <button onclick="nav('profile', this)">🪪 Profilo/Arma</button>
+  <button onclick="nav('archive', this)">🗂 Archivio</button>
+</nav>
+
+<script>
+const CFG = {
+  10: { label: '10m (Vis. 25m)', outerMm: 250, blackMm: 200, tenMm: 50, xMm: 25, gridMoa: 5, mmPerMoa: 2.9089, calMm: 4.5 },
+  25: { label: '25m Standard', outerMm: 250, blackMm: 200, tenMm: 50, xMm: 25, gridMoa: 2, mmPerMoa: 7.2722, calMm: 5.6 },
+  50: { label: '50m ISSF', outerMm: 154.4, blackMm: 112.4, tenMm: 10.4, xMm: 5.0, gridMoa: 1, mmPerMoa: 14.5444, calMm: 5.6 }
+};
+
+let state = {
+  dist: 10, decimal: false, zoom: 1, panX: 0, panY: 0, panMode: false,
+  shots: [],
+  profile: { name: '', club: '', card: '', year: '2026', logo: '', weapon: '', scope: '', ammo: '', zero: '25', rounds: 0 },
+  dope: [10,15,20,25,30,35,40,45,50].map(d => ({ d, elev: '', wind: '', note: '' })),
+  archive: []
+};
+
+function loadState() {
+  try {
+    const saved = JSON.parse(localStorage.getItem('databook_moa_v4'));
+    if (saved) state = Object.assign(state, saved);
+  } catch (e) {}
+  applyProfileUI();
+  renderDope();
+  renderArchive();
+  setDist(state.dist || 10, false);
+}
+
+function saveState() {
+  localStorage.setItem('databook_moa_v4', JSON.stringify(state));
+}
+
+function nav(id, btn) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('pg-' + id).classList.add('active');
+  document.querySelectorAll('nav.bottom button').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+function setDist(d, clear = true) {
+  if (clear && state.shots.length > 0 && state.dist !== d) {
+    if (!confirm('Cambiando distanza verranno azzerati i colpi non salvati. Continuare?')) return;
+    state.shots = [];
+  }
+  state.dist = d;
+  [10, 25, 50].forEach(x => document.getElementById('dist-' + x).classList.toggle('active', x === d));
+  resetView();
+  updateStats();
+  saveState();
+}
+
+function toggleDecimal() {
+  state.decimal = !state.decimal;
+  document.getElementById('decBtn').textContent = state.decimal ? 'Decimali (10.9)' : 'Interi (10)';
+  document.getElementById('decBtn').classList.toggle('active', state.decimal);
+  updateStats();
+}
+
+function changeZoom(delta) {
+  state.zoom = Math.min(6, Math.max(1, +(state.zoom + delta).toFixed(1)));
+  if (state.zoom === 1) { state.panX = 0; state.panY = 0; }
+  document.getElementById('zoomLbl').textContent = state.zoom.toFixed(1) + 'x';
+  drawTarget(document.getElementById('targetCanvas'), state.dist, state.shots, state.zoom, state.panX, state.panY);
+}
+
+function resetView() {
+  state.zoom = 1; state.panX = 0; state.panY = 0;
+  document.getElementById('zoomLbl').textContent = '1.0x';
+  drawTarget(document.getElementById('targetCanvas'), state.dist, state.shots, 1, 0, 0);
+}
+
+function togglePan() {
+  state.panMode = !state.panMode;
+  const b = document.getElementById('panBtn');
+  b.textContent = state.panMode ? '✋ Sposta: ON' : '✋ Sposta: OFF';
+  b.classList.toggle('active', state.panMode);
+}
+
+function scoreShot(dist, xMm, yMm) {
+  const c = CFG[dist];
+  const r = Math.hypot(xMm, yMm);
+  const edgeR = Math.max(0, r - c.calMm / 2);
+  const step = (c.outerMm - c.tenMm) / 18;
+  let dec = 10.9 - (edgeR / (c.tenMm / 2)) * 0.9;
+  if (edgeR > c.tenMm / 2) {
+    const ringsOut = (edgeR - c.tenMm / 2) / step;
+    dec = 9.9 - ringsOut;
+  }
+  dec = Math.max(0, Math.min(10.9, +dec.toFixed(1)));
+  const integer = Math.floor(dec);
+  const isX = edgeR <= c.xMm / 2;
+  return { integer, dec, isX };
+}
+
+function drawTarget(canvas, dist, shots, zoom = 1, panX = 0, panY = 0) {
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width, H = canvas.height;
+  const c = CFG[dist];
+  ctx.clearRect(0, 0, W, H);
+  ctx.save();
+  ctx.translate(W / 2 + panX, H / 2 + panY);
+  ctx.scale(zoom, zoom);
+
+  const pxPerMm = (W * 0.92) / c.outerMm;
+  const step = (c.outerMm - c.tenMm) / 18;
+
+  // Rings 1 to 10
+  for (let ring = 1; ring <= 10; ring++) {
+    const diamMm = c.tenMm + (10 - ring) * 2 * step;
+    const rad = (diamMm / 2) * pxPerMm;
+    const isBlack = diamMm <= c.blackMm + 0.1;
+    ctx.beginPath();
+    ctx.arc(0, 0, rad, 0, Math.PI * 2);
+    ctx.fillStyle = isBlack ? '#111827' : '#f8fafc';
+    ctx.fill();
+    ctx.lineWidth = 1 / zoom;
+    ctx.strokeStyle = isBlack ? '#64748b' : '#334155';
+    ctx.stroke();
+
+    if (ring < 10 && ring >= 4) {
+      const prevDiam = c.tenMm + (10 - (ring + 1)) * 2 * step;
+      const midR = ((diamMm + prevDiam) / 4) * pxPerMm;
+      ctx.fillStyle = isBlack ? '#e2e8f0' : '#1e293b';
+      ctx.font = `${Math.max(9, 11 / zoom)}px sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(ring, midR, 0);
+      ctx.fillText(ring, -midR, 0);
+    }
+  }
+
+  // X ring
+  ctx.beginPath();
+  ctx.arc(0, 0, (c.xMm / 2) * pxPerMm, 0, Math.PI * 2);
+  ctx.strokeStyle = '#94a3b8';
+  ctx.setLineDash([3 / zoom, 3 / zoom]);
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  // MOA Grid
+  const gridPx = c.gridMoa * c.mmPerMoa * pxPerMm;
+  ctx.strokeStyle = 'rgba(56, 189, 248, 0.35)';
+  ctx.lineWidth = 1 / zoom;
+  for (let g = -10; g <= 10; g++) {
+    const pos = g * gridPx;
+    ctx.beginPath(); ctx.moveTo(pos, -W); ctx.lineTo(pos, W); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(-W, pos); ctx.lineTo(W, pos); ctx.stroke();
+  }
+
+  // Shots
+  shots.forEach((s, idx) => {
+    const sx = s.xMm * pxPerMm;
+    const sy = -s.yMm * pxPerMm;
+    const hr = Math.max(3.5 / zoom, (c.calMm / 2) * pxPerMm);
+    ctx.beginPath();
+    ctx.arc(sx, sy, hr, 0, Math.PI * 2);
+    ctx.fillStyle = idx === shots.length - 1 ? '#22c55e' : '#ef4444';
+    ctx.fill();
+    ctx.lineWidth = 1.2 / zoom;
+    ctx.strokeStyle = '#ffffff';
+    ctx.stroke();
+
+    ctx.fillStyle = '#ffffff';
+    ctx.font = `bold ${Math.max(8, 10 / zoom)}px sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(idx + 1, sx, sy);
+  });
+
+  ctx.restore();
+}
+
+// Canvas touch / mouse interaction
+(function initCanvasEvents() {
+  const cv = document.getElementById('targetCanvas');
+  let dragging = false, moved = false, startX = 0, startY = 0;
+
+  function addShotAt(clientX, clientY) {
+    if (state.shots.length >= 50) { alert('Raggiunto il limite massimo di 50 colpi per sessione.'); return; }
+    const rect = cv.getBoundingClientRect();
+    const cx = (clientX - rect.left) * (cv.width / rect.width);
+    const cy = (clientY - rect.top) * (cv.height / rect.height);
+    const c = CFG[state.dist];
+    const pxPerMm = (cv.width * 0.92) / c.outerMm;
+    const xMm = (cx - cv.width / 2 - state.panX) / (state.zoom * pxPerMm);
+    const yMm = -(cy - cv.height / 2 - state.panY) / (state.zoom * pxPerMm);
+    const sc = scoreShot(state.dist, xMm, yMm);
+    state.shots.push({ xMm, yMm, ...sc });
+    state.profile.rounds = (state.profile.rounds || 0) + 1;
+    document.getElementById('roundCount').textContent = state.profile.rounds;
+    updateStats();
+    saveState();
+  }
+
+  cv.addEventListener('pointerdown', e => {
+    dragging = true; moved = false; startX = e.clientX; startY = e.clientY;
+    cv.setPointerCapture(e.pointerId);
+  });
+  cv.addEventListener('pointermove', e => {
+    if (!dragging) return;
+    const dx = e.clientX - startX, dy = e.clientY - startY;
+    if (Math.hypot(dx, dy) > 5) moved = true;
+    if (moved && (state.panMode || state.zoom > 1)) {
+      state.panX += dx * (cv.width / cv.getBoundingClientRect().width);
+      state.panY += dy * (cv.height / cv.getBoundingClientRect().height);
+      startX = e.clientX; startY = e.clientY;
+      drawTarget(cv, state.dist, state.shots, state.zoom, state.panX, state.panY);
+    }
+  });
+  cv.addEventListener('pointerup', e => {
+    if (dragging && !moved && !state.panMode) addShotAt(e.clientX, e.clientY);
+    dragging = false;
+  });
+})();
+
+function undoShot() {
+  if (!state.shots.length) return;
+  state.shots.pop();
+  updateStats();
+  saveState();
+}
+
+function clearSession() {
+  if (!state.shots.length) return;
+  if (confirm('Azzerare tutti i colpi della sessione corrente?')) {
+    state.shots = [];
+    updateStats();
+    saveState();
+  }
+}
+
+function updateStats() {
+  const c = CFG[state.dist];
+  const n = state.shots.length;
+  document.getElementById('stShots').textContent = `${n} / 50`;
+
+  let tot = 0, xCount = 0;
+  state.shots.forEach(s => {
+    tot += state.decimal ? s.dec : s.integer;
+    if (s.isX) xCount++;
+  });
+  document.getElementById('stScore').textContent = state.decimal ? tot.toFixed(1) : tot;
+  document.getElementById('stX').textContent = `${xCount} X`;
+
+  // Group size & MPI
+  let maxDist = 0, sumX = 0, sumY = 0;
+  for (let i = 0; i < n; i++) {
+    sumX += state.shots[i].xMm; sumY += state.shots[i].yMm;
+    for (let j = i + 1; j < n; j++) {
+      const d = Math.hypot(state.shots[i].xMm - state.shots[j].xMm, state.shots[i].yMm - state.shots[j].yMm);
+      if (d > maxDist) maxDist = d;
+    }
+  }
+  document.getElementById('stGroup').textContent = (maxDist / c.mmPerMoa).toFixed(2);
+
+  if (n > 0) {
+    const clickSize = parseFloat(document.getElementById('clickVal').value);
+    const mpiXMoa = (sumX / n) / c.mmPerMoa;
+    const mpiYMoa = (sumY / n) / c.mmPerMoa;
+    const cX = Math.round(Math.abs(mpiXMoa) / clickSize);
+    const cY = Math.round(Math.abs(mpiYMoa) / clickSize);
+    const dirX = mpiXMoa > 0 ? 'L' : 'R';
+    const dirY = mpiYMoa > 0 ? 'D' : 'U';
+    document.getElementById('stClicks').textContent = `${cY}${dirY} / ${cX}${dirX}`;
+  } else {
+    document.getElementById('stClicks').textContent = '0 U / 0 R';
+  }
+
+  // Render 10 series x 5
+  const grid = document.getElementById('seriesGrid');
+  grid.innerHTML = '';
+  for (let s = 0; s < 10; s++) {
+    let sTot = 0, rows = '';
+    for (let i = 0; i < 5; i++) {
+      const idx = s * 5 + i;
+      const sh = state.shots[idx];
+      if (sh) {
+        const v = state.decimal ? sh.dec.toFixed(1) : sh.integer;
+        sTot += state.decimal ? sh.dec : sh.integer;
+        rows += `<div class="shot-row"><span>#${idx+1}</span><span class="${sh.isX?'hi':''}">${v}${sh.isX?'*':''}</span></div>`;
+      } else {
+        rows += `<div class="shot-row"><span>#${idx+1}</span><span>-</span></div>`;
+      }
+    }
+    const sTotStr = state.decimal ? sTot.toFixed(1) : sTot;
+    grid.innerHTML += `<div class="serie-card"><div class="serie-head"><span>S${s+1}</span><span>${sTotStr}</span></div>${rows}</div>`;
+  }
+
+  drawTarget(document.getElementById('targetCanvas'), state.dist, state.shots, state.zoom, state.panX, state.panY);
+}
+
+function calcMoa() {
+  const d = parseFloat(document.getElementById('calcDist').value) || 25;
+  const mm = parseFloat(document.getElementById('calcMm').value) || 0;
+  const mmPerMoa = d * 0.290888;
+  const moa = mm / mmPerMoa;
+  document.getElementById('calcOut').textContent = `${moa.toFixed(2)} MOA • ${Math.round(moa*4)} click (1/4) • ${Math.round(moa*8)} click (1/8)`;
+}
+
+function renderDope() {
+  const tb = document.getElementById('dopeBody');
+  tb.innerHTML = state.dope.map((r, i) => `
+    <tr>
+      <td><strong>${r.d} m</strong></td>
+      <td>${(r.d * 0.2909).toFixed(1)} mm</td>
+      <td><input value="${r.elev}" onchange="state.dope[${i}].elev=this.value" placeholder="+0.0"></td>
+      <td><input value="${r.wind}" onchange="state.dope[${i}].wind=this.value" placeholder="0.0"></td>
+      <td><input value="${r.note}" onchange="state.dope[${i}].note=this.value" placeholder="..."></td>
+    </tr>`).join('');
+}
+
+function saveDope() { saveState(); alert('Tabella DOPE salvata!'); }
+
+function loadLogo(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => { state.profile.logo = ev.target.result; applyProfileUI(); saveState(); };
+  reader.readAsDataURL(file);
+}
+
+function saveProfile() {
+  state.profile.name = document.getElementById('pName').value;
+  state.profile.club = document.getElementById('pClub').value;
+  state.profile.card = document.getElementById('pCard').value;
+  state.profile.year = document.getElementById('pYear').value;
+  state.profile.weapon = document.getElementById('wModel').value;
+  state.profile.scope = document.getElementById('wScope').value;
+  state.profile.ammo = document.getElementById('wAmmo').value;
+  state.profile.zero = document.getElementById('wZero').value;
+  applyProfileUI();
+  saveState();
+  alert('Profilo e dati arma salvati!');
+}
+
+function applyProfileUI() {
+  const p = state.profile;
+  document.getElementById('pName').value = p.name || '';
+  document.getElementById('pClub').value = p.club || '';
+  document.getElementById('pCard').value = p.card || '';
+  document.getElementById('pYear').value = p.year || '2026';
+  document.getElementById('wModel').value = p.weapon || '';
+  document.getElementById('wScope').value = p.scope || '';
+  document.getElementById('wAmmo').value = p.ammo || '';
+  document.getElementById('wZero').value = p.zero || '25';
+  document.getElementById('roundCount').textContent = p.rounds || 0;
+  document.getElementById('hdrShooter').textContent = (p.name || 'Tiratore') + (p.club ? ' • ' + p.club : '');
+  document.getElementById('hdrWeapon').textContent = p.weapon || 'Ottica MOA';
+  const img = document.getElementById('hdrLogo');
+  if (p.logo) { img.src = p.logo; img.style.display = 'block'; } else { img.style.display = 'none'; }
+}
+
+function addRounds(n) { state.profile.rounds = (state.profile.rounds || 0) + n; document.getElementById('roundCount').textContent = state.profile.rounds; saveState(); }
+function resetRounds() { if (confirm('Azzerare il contatore colpi dopo pulizia?')) { state.profile.rounds = 0; document.getElementById('roundCount').textContent = 0; saveState(); } }
+
+function saveSession() {
+  if (!state.shots.length) { alert('Nessun colpo da salvare.'); return; }
+  const tot = state.shots.reduce((a, s) => a + (state.decimal ? s.dec : s.integer), 0);
+  const xCount = state.shots.filter(s => s.isX).length;
+  state.archive.unshift({
+    id: Date.now(),
+    date: new Date().toLocaleString('it-IT'),
+    dist: state.dist,
+    decimal: state.decimal,
+    total: state.decimal ? tot.toFixed(1) : tot,
+    xCount,
+    weapon: state.profile.weapon || '-',
+    ammo: state.profile.ammo || '-',
+    shots: JSON.parse(JSON.stringify(state.shots))
+  });
+  state.shots = [];
+  updateStats();
+  renderArchive();
+  saveState();
+  alert('Sessione salvata in Archivio!');
+}
+
+function renderArchive() {
+  document.getElementById('archCount').textContent = state.archive.length;
+  const list = document.getElementById('archiveList');
+  if (!state.archive.length) { list.innerHTML = '<div style="color:var(--muted);font-size:12px;">Nessuna sessione salvata.</div>'; return; }
+  list.innerHTML = state.archive.map((item, i) => `
+    <div class="arch-item">
+      <div>
+        <strong style="color:var(--accent);">${item.dist}m • ${item.total} pt (${item.xCount} X)</strong>
+        <div style="font-size:11px;color:var(--muted);">${item.date} • ${item.shots.length} colpi • ${item.weapon}</div>
+      </div>
+      <div style="display:flex;gap:5px;">
+        <button class="btn" onclick="viewArchive(${i})">👁️ Vedi</button>
+        <button class="btn btn-red" onclick="delArchive(${i})">🗑</button>
+      </div>
+    </div>`).join('');
+}
+
+function viewArchive(i) {
+  const item = state.archive[i];
+  document.getElementById('prevTitle').textContent = `${item.dist}m — ${item.total} pt (${item.shots.length} colpi)`;
+  document.getElementById('prevInfo').textContent = `Data: ${item.date} | Arma: ${item.weapon} | Munizione: ${item.ammo}`;
+  drawTarget(document.getElementById('prevCanvas'), item.dist, item.shots, 1, 0, 0);
+  document.getElementById('previewModal').classList.add('open');
+}
+
+function delArchive(i) {
+  if (confirm('Eliminare questa sessione dall\'archivio?')) { state.archive.splice(i, 1); renderArchive(); saveState(); }
+}
+
+function exportJSON() {
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `DataBook-MOA-Backup-${new Date().toISOString().slice(0,10)}.json`;
+  a.click();
+}
+
+function importJSON(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    try {
+      const data = JSON.parse(ev.target.result);
+      state = Object.assign(state, data);
+      saveState(); loadState();
+      alert('Backup JSON ripristinato con successo!');
+    } catch (err) { alert('File JSON non valido.'); }
+  };
+  reader.readAsText(file);
+}
+
+function exportCSV() {
+  const rows = [['Data','Distanza_m','Colpi','Totale','Mouches_X','Arma','Munizione']];
+  state.archive.forEach(a => rows.push([`"${a.date}"`, a.dist, a.shots.length, a.total, a.xCount, `"${a.weapon}"`, `"${a.ammo}"`]));
+  const blob = new Blob([rows.map(r => r.join(';')).join('\n')], { type: 'text/csv;charset=utf-8;' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `DataBook-MOA-Sessioni-${new Date().toISOString().slice(0,10)}.csv`;
+  a.click();
+}
+
+loadState();
+</script>
+</body>
+</html>
