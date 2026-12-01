@@ -24,35 +24,62 @@ namespace DataBookMOA
 
         public MainForm()
         {
-            Text = "DataBook MOA — 10m / 25m / 50m (Premi Ctrl+P per stampare A4)";
-            Width = 1100;
+            Text = "DataBook MOA — 10m / 25m / 50m (Ctrl+P per stampare A4)";
+            Width = 1120;
             Height = 860;
             MinimumSize = new Size(460, 680);
             StartPosition = FormStartPosition.CenterScreen;
             BackColor = Color.FromArgb(15, 23, 42);
 
-            webView = new WebView2 { Dock = DockStyle.Fill };
+            webView = new WebView2
+            {
+                Dock = DockStyle.Fill,
+                DefaultBackgroundColor = Color.FromArgb(15, 23, 42)
+            };
             Controls.Add(webView);
             Load += MainForm_Load;
         }
 
         private async void MainForm_Load(object sender, EventArgs e)
         {
-            string userDataFolder = Path.Combine(
-                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-                "DataBookMOA_WebView2");
+            try
+            {
+                string baseDir = Path.Combine(
+                    Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                    "DataBookMOA_App");
+                Directory.CreateDirectory(baseDir);
 
-            var env = await CoreWebView2Environment.CreateAsync(null, userDataFolder);
-            await webView.EnsureCoreWebView2Async(env);
+                string htmlPath = Path.Combine(baseDir, "index.html");
+                ExtractEmbeddedHtml("index.html", htmlPath);
 
-            webView.CoreWebView2.Settings.IsStatusBarEnabled = false;
-            webView.CoreWebView2.Settings.AreDefaultContextMenusEnabled = true;
+                string userDataFolder = Path.Combine(baseDir, "WebView2Data");
+                var options = new CoreWebView2EnvironmentOptions("--disable-gpu-compositing");
+                var env = await CoreWebView2Environment.CreateAsync(null, userDataFolder, options);
 
-            string htmlContent = LoadEmbeddedHtml("index.html");
-            webView.NavigateToString(htmlContent);
+                await webView.EnsureCoreWebView2Async(env);
+
+                webView.CoreWebView2.Settings.IsStatusBarEnabled = false;
+                webView.CoreWebView2.Settings.AreDefaultContextMenusEnabled = true;
+
+                webView.CoreWebView2.SetVirtualHostNameToFolderMapping(
+                    "databook.local",
+                    baseDir,
+                    CoreWebView2HostResourceAccessKind.Allow);
+
+                webView.CoreWebView2.Navigate("https://databook.local");
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(
+                    "Errore avvio WebView2:\n" + ex.Message +
+                    "\n\nAssicurati che Microsoft Edge WebView2 Runtime sia installato.",
+                    "DataBook MOA",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error);
+            }
         }
 
-        private static string LoadEmbeddedHtml(string fileName)
+        private static void ExtractEmbeddedHtml(string fileName, string destinationPath)
         {
             var assembly = Assembly.GetExecutingAssembly();
             foreach (string resName in assembly.GetManifestResourceNames())
@@ -60,11 +87,12 @@ namespace DataBookMOA
                 if (resName.EndsWith(fileName, StringComparison.OrdinalIgnoreCase))
                 {
                     using Stream stream = assembly.GetManifestResourceStream(resName);
-                    using StreamReader reader = new StreamReader(stream);
-                    return reader.ReadToEnd();
+                    using FileStream fileStream = new FileStream(destinationPath, FileMode.Create, FileAccess.Write);
+                    stream.CopyTo(fileStream);
+                    return;
                 }
             }
-            return "<html><body><h2>Errore: index.html non trovato.</h2></body></html>";
+            File.WriteAllText(destinationPath, "<html><body style='background:#0f172a;color:#fff;font-family:sans-serif;padding:24px'><h2>Errore: index.html non incorporato nell'eseguibile.</h2></body></html>");
         }
     }
 }
